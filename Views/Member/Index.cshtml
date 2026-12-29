@@ -1,0 +1,111 @@
+@model List<Member>
+@{
+    ViewData["Title"] = "Members";
+
+    string GetInitials(string? name)
+    {
+        if (string.IsNullOrWhiteSpace(name)) return "?";
+        var parts = name.Trim().Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (parts.Length == 1) return parts[0].Substring(0, Math.Min(2, parts[0].Length)).ToUpperInvariant();
+        return (parts[0][0].ToString() + parts[^1][0].ToString()).ToUpperInvariant();
+    }
+}
+
+@Html.AntiForgeryToken()
+
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon-badge">
+            <i class="bi bi-people"></i>
+        </span>
+        <div>
+            <h1 class="page-title">
+                Members
+                <span class="page-count-pill">@Model.Count</span>
+            </h1>
+            <p class="page-subtitle">Manage registered library members and their contact details.</p>
+        </div>
+    </div>
+    <button type="button" class="btn btn-primary btn-add-new" data-load="@Url.Action("AddEdit_Partial")">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add New Member</span>
+    </button>
+</div>
+
+<div id="divForm"></div>
+
+<div class="app-card">
+    <div class="table-card-body">
+        <table class="table data-table align-middle"
+               data-empty-title="No members registered yet"
+               data-empty-sub="Click 'Add New Member' to register your first library member.">
+            <thead>
+                <tr>
+                    <th>Member</th>
+                    <th>Phone</th>
+                    <th>Email</th>
+                    <th>Address</th>
+                    <th class="text-end no-sort">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    <tr>
+                        <td>
+                            <div class="member-cell">
+                                <span class="member-avatar">@GetInitials(item.Name)</span>
+                                <span class="cell-primary">@item.Name</span>
+                            </div>
+                        </td>
+                        <td>
+                            <i class="bi bi-telephone member-contact-icon"></i>@item.Phone
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.Email))
+                            {
+                                <span><i class="bi bi-envelope member-contact-icon"></i>@item.Email</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td>
+                            @if (!string.IsNullOrWhiteSpace(item.Address))
+                            {
+                                <span>@item.Address</span>
+                            }
+                            else
+                            {
+                                <span class="text-muted">—</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <div class="table-actions">
+                                <button type="button"
+                                        class="btn-action btn-action-edit"
+                                        title="Edit member"
+                                        aria-label="Edit @item.Name"
+                                        data-load="@Url.Action("AddEdit_Partial", new { id = item.Id })">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn-action btn-action-delete"
+                                        title="Delete member"
+                                        aria-label="Delete @item.Name"
+                                        data-delete="@Url.Action("Delete")"
+                                        data-id="@item.Id"
+                                        data-name="@item.Name"
+                                        data-title="Delete member?"
+                                        data-message="This member profile will be permanently removed.">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

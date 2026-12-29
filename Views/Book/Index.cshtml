@@ -1,0 +1,101 @@
+@model List<Book>
+@{
+    ViewData["Title"] = "Books";
+}
+
+@Html.AntiForgeryToken()
+
+<div class="page-header">
+    <div class="page-header-left">
+        <span class="page-icon-badge">
+            <i class="bi bi-journal-bookmark"></i>
+        </span>
+        <div>
+            <h1 class="page-title">
+                Books
+                <span class="page-count-pill">@Model.Count</span>
+            </h1>
+            <p class="page-subtitle">Manage your library catalog, categories, and copy availability.</p>
+        </div>
+    </div>
+    <button type="button" class="btn btn-primary btn-add-new" data-load="@Url.Action("AddEdit_Partial")">
+        <i class="bi bi-plus-lg"></i>
+        <span>Add New Book</span>
+    </button>
+</div>
+
+<div id="divForm"></div>
+
+<div class="app-card">
+    <div class="table-card-body">
+        <table class="table data-table align-middle"
+               data-empty-title="No books added yet"
+               data-empty-sub="Click 'Add New Book' to add your first title to the catalog.">
+            <thead>
+                <tr>
+                    <th>Book</th>
+                    <th>Author</th>
+                    <th>Category</th>
+                    <th class="text-center">Copies</th>
+                    <th class="text-center">Available</th>
+                    <th class="text-end no-sort">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var item in Model)
+                {
+                    var stockClass = item.Available <= 0
+                        ? "badge-stock-empty"
+                        : item.Available <= 2
+                            ? "badge-stock-low"
+                            : "badge-stock-ok";
+                    var stockIcon = item.Available <= 0
+                        ? "bi-x-circle-fill"
+                        : item.Available <= 2
+                            ? "bi-exclamation-circle-fill"
+                            : "bi-check-circle-fill";
+                    <tr>
+                        <td>
+                            <span class="cell-primary">@item.Title</span>
+                        </td>
+                        <td>@item.Author</td>
+                        <td>
+                            <span class="badge-category">@item.Category_Name</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge-copies">@item.Copies</span>
+                        </td>
+                        <td class="text-center">
+                            <span class="badge-stock @stockClass">
+                                <i class="bi @stockIcon"></i>
+                                @item.Available
+                            </span>
+                        </td>
+                        <td class="text-end">
+                            <div class="table-actions">
+                                <button type="button"
+                                        class="btn-action btn-action-edit"
+                                        title="Edit book"
+                                        aria-label="Edit @item.Title"
+                                        data-load="@Url.Action("AddEdit_Partial", new { id = item.Id })">
+                                    <i class="bi bi-pencil-square"></i>
+                                </button>
+                                <button type="button"
+                                        class="btn-action btn-action-delete"
+                                        title="Delete book"
+                                        aria-label="Delete @item.Title"
+                                        data-delete="@Url.Action("Delete")"
+                                        data-id="@item.Id"
+                                        data-name="@item.Title"
+                                        data-title="Delete book?"
+                                        data-message="This book will be permanently removed from your catalog.">
+                                    <i class="bi bi-trash3"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

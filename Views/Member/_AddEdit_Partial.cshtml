@@ -1,0 +1,41 @@
+@model Member
+@{
+    var isEdit = Model.Id > 0;
+}
+<form asp-action="Save" method="post" class="ajax-form">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-card-header">
+        <h5 class="form-card-title">
+            <i class="bi @(isEdit ? "bi-pencil-square" : "bi-person-plus")"></i>
+            @(isEdit ? "Edit Member" : "Add New Member")
+        </h5>
+        <button type="button" class="btn-close" data-close aria-label="Close"></button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Name" class="form-label">Name <span class="text-danger">*</span></label>
+            <input asp-for="Name" class="form-control" placeholder="Enter full name" required />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Phone" class="form-label">Phone <span class="text-danger">*</span></label>
+            <input asp-for="Phone" class="form-control" placeholder="Enter phone number" required />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Email" class="form-label">Email</label>
+            <input asp-for="Email" type="email" class="form-control" placeholder="Enter email address" />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Address" class="form-label">Address</label>
+            <input asp-for="Address" class="form-control" placeholder="Enter street address" />
+        </div>
+    </div>
+
+    <div class="form-card-actions">
+        <button type="button" class="btn btn-soft-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle me-1"></i>
+            @(isEdit ? "Update Member" : "Save Member")
+        </button>
+    </div>
+</form>

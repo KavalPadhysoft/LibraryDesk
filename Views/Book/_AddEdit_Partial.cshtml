@@ -1,0 +1,44 @@
+@model Book
+@{
+    var isEdit = Model.Id > 0;
+}
+<form asp-action="Save" method="post" class="ajax-form">
+    <input type="hidden" asp-for="Id" />
+    <div class="form-card-header">
+        <h5 class="form-card-title">
+            <i class="bi @(isEdit ? "bi-pencil-square" : "bi-plus-circle")"></i>
+            @(isEdit ? "Edit Book" : "Add New Book")
+        </h5>
+        <button type="button" class="btn-close" data-close aria-label="Close"></button>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-6">
+            <label asp-for="Title" class="form-label">Title <span class="text-danger">*</span></label>
+            <input asp-for="Title" class="form-control" placeholder="Enter book title" required />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Author" class="form-label">Author <span class="text-danger">*</span></label>
+            <input asp-for="Author" class="form-control" placeholder="Enter author name" required />
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Category_Code" class="form-label">Category <span class="text-danger">*</span></label>
+            <select asp-for="Category_Code" class="form-select" required
+                    asp-items="ViewBag.CategoryList as IEnumerable<SelectListItem>">
+                <option value="">-- Select category --</option>
+            </select>
+        </div>
+        <div class="col-md-6">
+            <label asp-for="Copies" class="form-label">Copies <span class="text-danger">*</span></label>
+            <input asp-for="Copies" type="number" class="form-control" min="0" max="10000" required />
+        </div>
+    </div>
+
+    <div class="form-card-actions">
+        <button type="button" class="btn btn-soft-secondary" data-close>Cancel</button>
+        <button type="submit" class="btn btn-primary">
+            <i class="bi bi-check2-circle me-1"></i>
+            @(isEdit ? "Update Book" : "Save Book")
+        </button>
+    </div>
+</form>
